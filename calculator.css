@@ -1,0 +1,36 @@
+body{
+    background-color: lightgrey;
+    font-family: Arial, sans-serif;
+    
+}
+
+h1{
+    text-align: center;
+    font-size: 50px;
+    font-style: italic;
+}
+
+div{
+    text-align: center;
+    background-color: lightblue;
+    margin-top: 10px;   
+}
+
+#display{
+
+  width: 450px;
+  height: 40px;
+  font-size: 24px;
+  text-align: right;
+  box-sizing: border-box;
+}
+
+ button{
+    width: 100px;
+    height: 80px;
+    font-size: 20px;
+    margin: 5px;
+    border-radius: 5px;
+    cursor: pointer;
+    background-color: tomato;
+ }
