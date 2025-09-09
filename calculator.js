@@ -40,20 +40,26 @@ function operate(a, b, operator) {
 function tokenize(expression) {
   const tokens = [];
   let currentNumber = "";
+   let lastCharWasOperator = true;
 
   for (let i = 0; i < expression.length; i++) {
     const char = expression[i];
-
     if (char === " ") continue;
 
     if ("0123456789.".includes(char)) {
       currentNumber += char;
+      lastCharWasOperator = false;
     } else if ("+-*/".includes(char)) {
+      if (char === '-' && lastCharWasOperator) {
+        currentNumber += char;
+        continue;
+      }
       if (currentNumber !== "") {
         tokens.push(currentNumber);
         currentNumber = "";
       }
       tokens.push(char);
+      lastCharWasOperator = true;
     } else {
       return ["Error: Invalid character"];
     }
