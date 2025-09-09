@@ -37,6 +37,96 @@ function operate(a, b, operator) {
     };
 }
 
+function tokenize(expression) {
+  const tokens = [];
+  let currentNumber = "";
+
+  for (let i = 0; i < expression.length; i++) {
+    const char = expression[i];
+
+    if (char === " ") continue;
+
+    if ("0123456789.".includes(char)) {
+      currentNumber += char;
+    } else if ("+-*/".includes(char)) {
+      if (currentNumber !== "") {
+        tokens.push(currentNumber);
+        currentNumber = "";
+      }
+      tokens.push(char);
+    } else {
+      return ["Error: Invalid character"];
+    }
+  }
+
+  if (currentNumber !== "") {
+    tokens.push(currentNumber);
+  }
+
+  return tokens;
+}
+
+function processMultiplicationAndDivision(tokens) {
+  const result = [];
+  let i = 0;
+
+  while (i < tokens.length) {
+    const token = tokens[i];
+
+    if (token === "*" || token === "/") {
+      const left = parseFloat(result.pop());
+      const right = parseFloat(tokens[i + 1]);
+
+      if (token === "/" && right === 0) {
+        return ["Error: Division by zero"];
+      }
+
+      const value = token === "*" ? left * right : left / right;
+      result.push(value.toString());
+      i += 2;
+    } else {
+      result.push(token);
+      i++;
+    }
+  }
+
+  return result;
+}
+
+function processAdditionAndSubtraction(tokens) {
+  let result = parseFloat(tokens[0]);
+
+  for (let i = 1; i < tokens.length; i += 2) {
+    const operator = tokens[i];
+    const nextNumber = parseFloat(tokens[i + 1]);
+
+    if (operator === "+") {
+      result += nextNumber;
+    } else if (operator === "-") {
+      result -= nextNumber;
+    } else {
+      return "Error: Invalid operator";
+    }
+  }
+
+  return result;
+}
+
+function evaluate(expression) {
+  const tokens = tokenize(expression);
+  if (tokens.length === 1 && tokens[0].startsWith("Error")) {
+    return tokens[0];
+  }
+
+  const afterMD = processMultiplicationAndDivision(tokens);
+  if (afterMD.length === 1 && afterMD[0].startsWith("Error")) {
+    return afterMD[0];
+  }
+
+  const finalResult = processAdditionAndSubtraction(afterMD);
+  return finalResult;
+}
+
 let currentInput = ""; 
 
 function updateDisplay() {
@@ -45,18 +135,40 @@ function updateDisplay() {
 }
 
 function handleDigitClick(digit) {
-  currentInput += digit; 
-  updateDisplay();       
-
+      
+if (digit === ".") {
+    const lastNumber = currentInput.split(/[\+\-\*\/]/).pop();
+    if (lastNumber.includes(".")) {
+      return; 
+    }
+  }
 if (digit === "clear") {
   currentInput = "";
   updateDisplay();
   return;
 }
+ if (digit === "=") {
+    const result = evaluate(currentInput);
+    currentInput = result.toString();
+    updateDisplay();
+    return;
+  }
+if(digit === "⌫") {
+    currentInput = currentInput.slice(0, -1);
+    updateDisplay();
+    return;
+  }
+    if ("0123456789.+-*/".includes(digit)) {
+    currentInput += digit;
+    updateDisplay();
+  } 
 }
-
+  
+  
 document.querySelectorAll(".digit").forEach(button => {
   button.addEventListener("click", () => {
     handleDigitClick(button.textContent);
   });
 });
+
+console.log("Tokens:", tokenize(currentInput));
